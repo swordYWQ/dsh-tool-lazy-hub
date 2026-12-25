@@ -4,6 +4,22 @@ DSH 的**手动按需加载**插件：默认不隐藏任何工具，只把用户
 
 当前版本：`0.4.0`（已在 DSH `0.3.0-rc.4` 上适配）。
 
+## 安装
+
+从 npm 安装（推荐）：
+
+```bash
+dsh plugin --profile web add dsh-tool-lazy-hub
+```
+
+也可以直接从 GitHub 仓库安装：
+
+```bash
+dsh plugin --profile web add github:swordYWQ/dsh-tool-lazy-hub
+```
+
+> 刚发布的 npm 版本可能受 pnpm 的发布时效等待影响（通常约 24 小时）；想立刻试用可指定具体版本号，例如 `dsh-tool-lazy-hub@0.4.0`。
+
 ## 行为
 
 - **默认全开**：某个工作区还没有保存选择，或它的 `hiddenGroups` 为空时，所有插件、MCP 与内置工具都保持原样，不注册 `restrict`，也不注入目录提示。
@@ -65,7 +81,7 @@ DSH 的**手动按需加载**插件：默认不隐藏任何工具，只把用户
 
 ```yaml
 id: tool-lazy-hub
-name: '@local/dsh-tool-lazy-hub'
+name: 'dsh-tool-lazy-hub'
 config:
   mode: session          # session | off
   ui:
@@ -103,3 +119,7 @@ node test/smoke.mjs
 用忠实的 fake Host 覆盖：默认零隐藏与空目录提示、晚挂载只注册一次（含挂载前预览）、新会话无 Agent 时的预览/关开/持久化/挂载后实际生效、无法识别工作区时只预览且拒绝写入、非受管会话不提供预览、预览不计入元工具、手动关闭的持久化/检索/单工具与整组激活/恢复、不同工作区选择隔离与同工作区已挂载/新会话继承、临时激活不跨会话也不跨工作区、v1 偏好迁移且不泄露到其他工作区、旧 deny 键被忽略、核心与固定组过滤、插件卸载时释放元工具/目录段落/监听/限制。
 
 发送栏与工作区界面用打包的 React 和实际客户端脚本在无头 Chrome 中做过界面回归（不属于 `test/smoke.mjs`）：验证首屏 hero 的按钮注册在 `conversation.input.left`、位于发送栏内且紧邻模式选项，不在 `conversation.composer.dock`；无历史消息时可打开浮窗并切换；浮窗显示保存范围的工作区名称，切换会话会分别显示各自工作区的开关与徽章，切回原工作区保留其选择；无法识别工作区时显示预览警示并禁用开关、不提交写入；390 px 窄屏下按钮仍留在换行后的发送栏内，浮窗不越界，可按 `Esc` 关闭并把焦点还给按钮。测试使用的是模拟发送栏和模拟 API，不替代实际桌面窗口验收。
+
+## 收录声明
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
