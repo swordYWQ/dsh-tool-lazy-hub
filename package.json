@@ -1,0 +1,28 @@
+{
+  "name": "@local/dsh-tool-lazy-hub",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Opt-in lazy loading for DSH tools with per-workspace saved choices; tools switched off in the composer send toolbar stay searchable and loadable on demand.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ],
+      "immediately": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# Installs dsh-tool-lazy-hub into the current profile.
+- insert:
+    - id: tool-lazy-hub
+      name: 'dsh-tool-lazy-hub'
