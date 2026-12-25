@@ -238,12 +238,19 @@ function ok(name) { passed++; console.log(`  ok ${passed} - ${name}`) }
   assert.equal(state.visibleTools, TOOLS.length)
   assert.equal(state.workspace.name, 'alpha-workspace')
   assert.equal(state.workspace.path, WORK_A)
-  assert.deepEqual(state.groups.map((group) => group.key).sort(), [ACME, 'core', DEMO, 'mcp:other', 'ns:web'].sort())
+  assert.deepEqual(
+    state.groups.map((group) => group.key).sort(),
+    [ACME, 'core', DEMO, 'mcp:other', 'ops', 'web'].sort(),
+  )
   assert.ok(state.groups.some((g) => g.key === DEMO && g.hidden === false && g.activeHidden === false))
   assert.equal(state.groups.find((g) => g.key === ACME).label, '命名空间 acme')
   assert.equal(state.groups.find((g) => g.key === DEMO).label, 'MCP 服务器 demo')
   assert.equal(state.groups.find((g) => g.key === 'core').locked, true)
-  assert.deepEqual(state.groups.find((g) => g.key === 'core').tools, ['edit', 'glob', 'ops_bash', 'read', 'skill', 'write'])
+  assert.equal(state.groups.find((g) => g.key === 'core').label, '其他')
+  assert.deepEqual(state.groups.find((g) => g.key === 'core').tools, ['edit', 'glob', 'read', 'skill', 'write'])
+  assert.equal(state.groups.find((g) => g.key === 'ops').label, '文件与命令高级工具（PDF/DOCX/表格/批量读）')
+  assert.equal(state.groups.find((g) => g.key === 'ops').locked, true)
+  assert.equal(state.groups.find((g) => g.key === 'web').label, '联网搜索与抓取')
   assert.deepEqual(state.groups.find((g) => g.key === ACME).tools, ACME_TOOLS)
   assert.deepEqual(state.groups.find((g) => g.key === DEMO).tools, DEMO_TOOLS)
   const [section] = host.sectionsOf(agent)
@@ -261,15 +268,43 @@ function ok(name) { passed++; console.log(`  ok ${passed} - ${name}`) }
     def('read', 'read a file'),
     def('beta_scan', 'scan a beta item'),
     def('mcp__gamma__list', 'list gamma items'),
+    def('soloprobe', 'a single-name tool from an unlisted plugin'),
   ])
   const agent = addAgent('session-dynamic', WORK_A)
+  rmSync(PREF, { force: true })
   apply(host.ctx, {})
-  const state = await host.api('state', { query: { sessionId: agent.id } })
-  assert.deepEqual(state.groups.map((group) => group.key).sort(), ['core', 'mcp:gamma', 'ns:beta'])
+  let state = await host.api('state', { query: { sessionId: agent.id } })
+  assert.deepEqual(state.groups.map((group) => group.key).sort(), ['core', 'mcp:gamma', 'ns:beta', 'tool:soloprobe'])
   assert.ok(!state.groups.some((group) => group.key === DEMO || group.key === ACME))
   assert.deepEqual(state.groups.find((group) => group.key === 'mcp:gamma').tools, ['mcp__gamma__list'])
+  assert.equal(state.groups.find((group) => group.key === 'tool:soloprobe').label, '独立工具 soloprobe')
+  assert.equal(state.groups.find((group) => group.key === 'tool:soloprobe').locked, false)
+  assert.equal(groupOf('any_new_tool'), 'ns:any')
+  assert.equal(groupOf('soloprobe'), 'tool:soloprobe')
+  assert.equal(groupOf('dsh_browser_open'), 'browser')
+
+  // The standalone group is a real switch, so an unknown single-name tool is
+  // not silently trapped in the always-on core group.
+  const off = await host.api('toggle', {
+    method: 'POST',
+    body: { sessionId: agent.id, group: 'tool:soloprobe', enable: false },
+  })
+  assert.equal(off.status, 200)
+  assert.deepEqual(off.hiddenGroups, ['tool:soloprobe'])
+  assert.equal(off.visibleTools, 3)
+  assert.deepEqual(restrictionsFrom(host), [['soloprobe']])
+  state = await host.api('state', { query: { sessionId: agent.id } })
+  assert.equal(state.groups.find((group) => group.key === 'tool:soloprobe').hidden, true)
+  const on = await host.api('toggle', {
+    method: 'POST',
+    body: { sessionId: agent.id, group: 'tool:soloprobe', enable: true },
+  })
+  assert.equal(on.status, 200)
+  assert.deepEqual(on.hiddenGroups, [])
+  assert.deepEqual(restrictionsFrom(host), [])
   host.dispose()
-  ok('groups follow the installed tools (new namespace / MCP server appear automatically)')
+  rmSync(PREF, { force: true })
+  ok('groups follow installed tools; unknown namespaces and single-name tools stay groupable')
 }
 
 // ── 2. Zero tools at creation: lazy gate must wake up when tools arrive ──────
@@ -475,12 +510,12 @@ function ok(name) { passed++; console.log(`  ok ${passed} - ${name}`) }
   rmSync(PREF, { force: true })
   const { host, addAgent } = makeHost([...TOOLS, def('zeta_extra', 'a custom essential tool')])
   const agent = addAgent('session-pins', WORK_A)
-  apply(host.ctx, { pins: ['ns:web'], safetyFloor: ['ops_bash', 'read', 'write', 'edit', 'glob', 'skill', 'zeta_extra'] })
+  apply(host.ctx, { pins: ['web'], safetyFloor: ['ops_bash', 'read', 'write', 'edit', 'glob', 'skill', 'zeta_extra'] })
   const state = await host.api('state', { query: { sessionId: agent.id } })
-  assert.equal(state.groups.find((g) => g.key === 'ns:web').pinned, true)
+  assert.equal(state.groups.find((g) => g.key === 'web').pinned, true)
   assert.ok(state.groups.find((g) => g.key === 'core').tools.includes('zeta_extra'))
   assert.ok(!state.groups.some((group) => group.key === 'ns:zeta'))
-  const pinned = await host.api('toggle', { method: 'POST', body: { sessionId: agent.id, group: 'ns:web', enable: false } })
+  const pinned = await host.api('toggle', { method: 'POST', body: { sessionId: agent.id, group: 'web', enable: false } })
   assert.equal(pinned.status, 409)
   assert.match(pinned.error, /固定加载/)
   assert.deepEqual(restrictionsFrom(host), [])
