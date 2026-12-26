@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-lazy-hub",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Opt-in lazy loading for DSH tools with per-workspace saved choices; capability groups are derived from the installed tool catalog, and tools switched off in the composer stay searchable and loadable on demand.",
   "type": "module",
   "main": "lib/index.js",

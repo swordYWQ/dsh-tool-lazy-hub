@@ -14,7 +14,7 @@
 
 能力组按**当前会话的工具目录**实时生成：常见工具族保留友好的分组与显示名，MCP 工具按服务器分组；未预置的第三方工具同样会按命名空间或独立工具自动成组，不会因为不在本地插件名单里就没有分组。你换了 MCP 服务器、装了新插件或新工具，分组也会随之变化。
 
-> 仓库版本 **0.5.1**（未发布 npm）。npm 上当前为 `0.4.0`；想用最新的友好分组、未识别工具兼容与清理后的实现，请从 GitHub 安装。
+> 当前版本 **0.5.2**，已发布到 npm；也可以从 GitHub 安装最新代码。
 
 ## 目录
 
@@ -67,21 +67,19 @@ dsh-tool-lazy-hub 把「要不要加载某类能力」交给你按工作区决�
 
 需要 DSH `^0.3.0-rc.4`；发送栏工具开关要求 Web 界面。
 
-**从 GitHub 安装（最新代码）**
+**从 npm 安装（推荐）**
+
+```bash
+dsh plugin --profile web add dsh-tool-lazy-hub
+```
+
+**从 GitHub 安装（main 分支最新代码）**
 
 ```bash
 dsh plugin --profile web add github:swordYWQ/dsh-tool-lazy-hub
 ```
 
-**从 npm 安装**
-
-npm 上当前为上一版 `0.4.0`（不含 0.5.x 的友好分组兼容与未识别工具分组）。发布新版后可直接安装包名：
-
-```bash
-dsh plugin --profile web add dsh-tool-lazy-hub@0.4.0
-```
-
-> 示例中的 `web` 请替换为本机正在使用的 profile 名称（桌面端通常为 `desktop`）。刚发布的 npm 版本可能受 pnpm 的发布时效等待影响（通常约 24 小时）；想立刻试用新代码请使用上面的 GitHub 方式。
+> 示例中的 `web` 请替换为本机正在使用的 profile 名称（桌面端通常为 `desktop`）。刚发布的 npm 版本可能受 pnpm 的发布时效等待影响（通常约 24 小时）；想立刻试用最新提交请使用 GitHub 安装方式。需要固定版本时可以写成 `dsh-tool-lazy-hub@0.5.2`。
 
 ## 快速开始
 
@@ -282,8 +280,8 @@ node test/smoke.mjs
 | 项目 | 内容 |
 | --- | --- |
 | 包名 | `dsh-tool-lazy-hub` |
-| 仓库版本 | `0.5.1`（尚未发布到 npm） |
-| npm 已发布 | `0.4.0`（尚未包含 0.5.x 的友好分组兼容与未识别工具分组） |
+| 仓库版本 | `0.5.2` |
+| npm 已发布 | `0.5.2`（与仓库版本一致） |
 | 仓库 | <https://github.com/swordYWQ/dsh-tool-lazy-hub> |
 | npm | <https://www.npmjs.com/package/dsh-tool-lazy-hub> |
 | GitHub topics | `dsh-plugin` · `deepseek-harness` · `dsh` · `lazy-loading` |
